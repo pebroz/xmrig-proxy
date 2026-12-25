@@ -16,3 +16,25 @@ Map two ports. E.g.: `80:80` and `443:443`
 Map a drive for SSL certs. E.g.: `/le-ssl:/mnt/user/appdata/swag/etc/letsencrypt/`
 
 Certs are made with swag, you'll find it in community apps.
+## Build notes
+
+The image is x86-64 only: the base image is `amd64-noble` and the Dockerfile links against the x86_64 libuv path. Always build for `linux/amd64`. To update xmrig-proxy, change `XMRIG_PROXY_VERSION` in the Dockerfile and use the new version as the tag below.
+
+### Linux (podman)
+
+```shell
+podman build --format docker --build-arg BUILD_DATE=$(date -u +%Y-%m-%d) \
+  -t docker.io/techcf/xmrig-proxy:v6.27.0 -t docker.io/techcf/xmrig-proxy:latest .
+podman push docker.io/techcf/xmrig-proxy:v6.27.0
+podman push docker.io/techcf/xmrig-proxy:latest
+```
+
+### macOS on Apple Silicon (colima + buildx)
+
+Builds for x86-64 under emulation, so it's slower than a native build.
+
+```shell
+colima start
+docker-buildx build --platform linux/amd64 --build-arg BUILD_DATE=$(date -u +%Y-%m-%d) \
+  -t techcf/xmrig-proxy:v6.27.0 -t techcf/xmrig-proxy:latest . --push
+```
